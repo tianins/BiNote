@@ -1,0 +1,4 @@
+interface:
+  display_name: "BiNote"
+  short_description: "Turn a Bilibili video into a task-shaped Feishu document with transcript attachment"
+  default_prompt: "Use the local BiNote helper scripts to transcribe a single Bilibili video, read the saved transcript file from disk, and produce a clean Feishu document body shaped around the user's actual extraction task while keeping the full transcript as an attachment."

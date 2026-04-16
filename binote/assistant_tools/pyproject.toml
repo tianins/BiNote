@@ -1,0 +1,24 @@
+[project]
+name = "binote-tool"
+version = "0.1.0"
+description = "Utilities for transcribing Bilibili content and sending results to Lark."
+requires-python = ">=3.11"
+dependencies = [
+  "click>=8.1.7",
+  "httpx>=0.28.1",
+  "orjson>=3.10.18",
+  "python-dotenv>=1.1.1",
+  "secretstorage>=3.3.3",
+  "soniox>=1.9.0",
+  "yt-dlp>=2025.3.31",
+]
+
+[project.scripts]
+binote-tool = "binote_tool.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

@@ -1,0 +1,17 @@
+.env
+.DS_Store
+
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+tmp/
+input/
+
+assistant_tools/.venv/
+assistant_tools/.pytest_cache/
+assistant_tools/cache/
+assistant_tools/tmp/
+assistant_tools/tests/__pycache__/
+
+Bili23-Downloader/
