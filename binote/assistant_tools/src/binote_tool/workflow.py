@@ -4,8 +4,7 @@ from pathlib import Path
 import json
 
 from .config import Settings
-from .lark_cli import LarkCLI, LarkCLIError
-from .models import LarkDocument
+from .models import LarkDocument, TranscriptionArtifacts
 from .soniox_client import SonioxTranscriber
 from .summary import build_doc_markdown, build_summary
 from .video import BilibiliFetcher
@@ -56,7 +55,7 @@ def process_bilibili_video(
     video_url: str,
     settings: Settings,
     dry_run: bool = False,
-) -> tuple[LarkDocument | None, str, str | None]:
+) -> TranscriptionArtifacts:
     fetcher = BilibiliFetcher(
         cookie=settings.bilibili_cookie,
         browser_cookie_source=settings.bilibili_browser_cookie_source,
@@ -78,27 +77,24 @@ def process_bilibili_video(
         metadata["transcript_path"] = str(transcript_path)
         metadata["summary_path"] = str(summary_path)
         asset.metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    markdown = build_doc_markdown(
-        title=asset.title,
-        source_url=asset.url,
-        summary=summary,
-        transcript=transcript.text,
-    )
-
     if dry_run:
         preview_path = Path(__file__).resolve().parents[1].parents[1] / "tmp" / "preview_doc.md"
         preview_path.parent.mkdir(parents=True, exist_ok=True)
-        preview_path.write_text(markdown, encoding="utf-8")
-        return None, summary, None
+        preview_path.write_text(
+            build_doc_markdown(
+                title=asset.title,
+                source_url=asset.url,
+                summary=summary,
+                transcript=transcript.text,
+            ),
+            encoding="utf-8",
+        )
 
-    lark = LarkCLI(profile=settings.lark_profile)
-    self_user = lark.get_self_user()
-    document = lark.create_doc(title=asset.title, markdown=markdown)
-    lark.insert_file_into_doc(document.token, transcript_path)
-    warning: str | None = None
-    try:
-        lark.send_direct_message(self_user.open_id, f"{asset.title}\n{summary}\n{document.url}")
-    except LarkCLIError as exc:
-        warning = str(exc)
-    return document, summary, warning
+    return TranscriptionArtifacts(
+        video_id=asset.video_id,
+        cache_dir=cache_dir,
+        transcript_path=transcript_path,
+        summary_path=summary_path,
+        metadata_path=asset.metadata_path,
+        summary=summary,
+    )

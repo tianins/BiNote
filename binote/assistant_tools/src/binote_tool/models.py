@@ -50,3 +50,15 @@ class VideoAsset:
 class VideoFetchResult:
     asset: VideoAsset
     transcript: TranscriptResult | None
+
+
+@dataclass(frozen=True)
+class TranscriptionArtifacts:
+    video_id: str
+    cache_dir: Path
+    transcript_path: Path
+    summary_path: Path
+    metadata_path: Path
+    summary: str
+    document: LarkDocument | None = None
+    warning: str | None = None
